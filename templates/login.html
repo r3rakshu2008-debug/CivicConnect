@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{% if request.args.get('role')=='authority' %}Authority portal{% else %}Sign in{% endif %} · CivicConnect{% endblock %}
+{% block content %}
+<section class="auth-wrap auth-login">
+  <div class="auth-aside">
+    <div class="eyebrow eyebrow-light">Welcome back</div>
+    <h1>Stay close<br>to what’s<br><em>changing.</em></h1>
+    <p>Your neighborhood updates and city service reports, all in one place.</p>
+    <div class="aside-stat"><b>↗</b><span>Follow every report from submission to resolution</span></div>
+  </div>
+  <div class="auth-card">
+    <div class="eyebrow eyebrow-dark">{% if request.args.get('role')=='authority' %}Authority portal{% else %}Your CivicConnect account{% endif %}</div>
+    <h2>Sign in</h2>
+    <p class="muted">Authority staff use the same secure sign-in form.</p>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+      <label>Email address<input name="email" type="email" required autocomplete="username"></label>
+      <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn btn-teal btn-block">Sign in ↗</button>
+    </form>
+    <div class="auth-switch">New to CivicConnect? <a href="{{url_for('register')}}">Create a citizen account</a></div>
+    <div class="auth-switch">Authority staff? <a href="{{url_for('register',role='authority')}}">Apply and upload verification ID</a></div>
+  </div>
+</section>
+{% endblock %}

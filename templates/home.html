@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="container hero-content">
+    <div class="eyebrow"><span></span>A clearer line between people and city services</div>
+    <h1>Your city.<br><em>Your voice.</em><br>Our responsibility.</h1>
+    <p>Report the issues that matter in your neighborhood. Follow every update. Help your city respond.</p>
+    <div class="hero-actions">
+      {% if current_user.is_authenticated and current_user.role=='citizen' %}
+        <a class="btn btn-teal btn-lg" href="{{url_for('new_complaint')}}">Report an issue ↗</a>
+      {% elif current_user.is_authenticated and current_user.role=='authority' and current_user.approved %}
+        <a class="btn btn-teal btn-lg" href="{{url_for('authority_dashboard')}}">Open authority workspace ↗</a>
+      {% elif current_user.is_authenticated and current_user.role=='admin' %}
+        <a class="btn btn-teal btn-lg" href="{{url_for('admin_dashboard')}}">Open admin console ↗</a>
+      {% elif not current_user.is_authenticated %}
+        <a class="btn btn-teal btn-lg" href="{{url_for('register')}}">Sign up to report an issue ↗</a>
+      {% endif %}
+      <a class="text-link-light" href="{{url_for('explore')}}">Explore reported issues →</a>
+    </div>
+    <div class="hero-trust">✓ A transparent, community-powered civic service</div>
+  </div>
+  <div class="hero-note"><span class="note-line"></span><div><b>One report can move a neighborhood forward.</b><small>Share what needs attention. Your community is listening.</small></div></div>
+</section>
+<section class="metric-strip"><div class="container metric-row"><div><small>REPORTED THROUGH CIVICCONNECT</small><strong>{{count}}</strong><span>Total community reports</span></div><div><small>IN PROGRESS</small><strong>{{open_count}}</strong><span>Open reports</span></div><div><small>COMPLETED</small><strong>{{resolved}}</strong><span>Resolved reports</span></div><div class="metric-asof"><span class="live-dot"></span>Live from platform records</div></div></section>
+<section class="section-pad"><div class="container"><div class="section-head"><div><div class="eyebrow eyebrow-dark">A more connected city</div><h2>Small issues deserve<br><span class="teal-text">a clear path to action.</span></h2></div><p>CivicConnect brings residents and local departments into one accountable process, from the first report to the final update.</p></div><div class="steps-grid"><article class="step-card"><span class="step-num">01</span><div class="step-icon">↗</div><h3>Tell us what you see</h3><p>Share the location, details and an optional photo. Each report receives a unique tracking ID.</p></article><article class="step-card"><span class="step-num">02</span><div class="step-icon">◎</div><h3>Find shared concerns</h3><p>See nearby reports and support an existing issue. Community signals help surface what matters.</p></article><article class="step-card"><span class="step-num">03</span><div class="step-icon">✓</div><h3>Follow real progress</h3><p>Track department updates and resolution notes in a private, secure report history.</p></article></div></div></section>
+<section class="map-preview"><div class="container"><div class="section-head"><div><div class="eyebrow eyebrow-dark">Across your community</div><h2>See what needs<br><span class="teal-text">attention nearby.</span></h2></div><a class="btn btn-outline-navy" href="{{url_for('explore')}}">Explore reported issues ↗</a></div><div id="home-map" class="map-frame"></div><p class="map-caption">Map shows submitted report locations only. No citizen names or contact details are displayed.</p></div></section>
+<section class="department-band"><div class="container dept-inner"><div><div class="eyebrow eyebrow-light">Connected departments</div><h2>One front door.<br>Many city services.</h2></div><div class="dept-list">{% for d in departments %}<span>{{d}} <b>↗</b></span>{% endfor %}</div></div></section>
+<section class="cta-band"><div class="container cta-inner"><div><div class="eyebrow eyebrow-dark">Make your voice count</div><h2>Better neighborhoods<br>start with a conversation.</h2></div><a class="btn btn-teal btn-lg" href="{{url_for('register')}}">Create a citizen account ↗</a></div></section>
+{% endblock %}

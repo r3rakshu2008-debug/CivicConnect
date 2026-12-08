@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{% if request.args.get('role')=='authority' %}Authority application{% else %}Create account{% endif %} · CivicConnect{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-aside">
+    <div class="eyebrow eyebrow-light">CivicConnect community</div>
+    <h1>A better city<br>begins with<br><em>being heard.</em></h1>
+    <p>Report neighborhood issues and stay in the loop as they move toward resolution.</p>
+    <div class="aside-stat"><b>01</b><span>One account for every report</span></div>
+    <div class="aside-stat"><b>02</b><span>Private updates, clear progress</span></div>
+  </div>
+  <div class="auth-card">
+    <div class="eyebrow eyebrow-dark">{% if request.args.get('role')=='authority' %}Authority application{% else %}Get started{% endif %}</div>
+    <h2>Create your account</h2>
+    <p class="muted">Choose Community member to report issues, or Department authority to apply for an official account.</p>
+    <form method="post" enctype="multipart/form-data" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+      <label>Your name<input name="name" required maxlength="100" autocomplete="name" placeholder="How should we address you?"></label>
+      <label>Email address<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label>Password <small>At least 10 characters</small><input name="password" type="password" minlength="10" required autocomplete="new-password"></label>
+      <label>Account type
+        <select name="role" id="role-select">
+          <option value="citizen" {% if request.args.get('role')!='authority' %}selected{% endif %}>Community member</option>
+          <option value="authority" {% if request.args.get('role')=='authority' %}selected{% endif %}>Department authority</option>
+        </select>
+      </label>
+      <div id="authority-fields" {% if request.args.get('role')!='authority' %}hidden{% endif %}>
+        <p class="muted">Authority applications need an admin-configured department and service area. Your account stays pending until an admin reviews it.</p>
+        <label>Department<select name="department" required {% if request.args.get('role')!='authority' %}disabled{% endif %}>{% for d in departments %}<option value="{{d}}">{{d}}</option>{% else %}<option value="">No departments configured</option>{% endfor %}</select></label>
+        <label>Jurisdiction<select name="jurisdiction" required {% if request.args.get('role')!='authority' %}disabled{% endif %}>{% for j in jurisdictions %}<option value="{{j}}">{{j}}</option>{% else %}<option value="">Ask your admin to add a service area</option>{% endfor %}</select></label>
+        <label>Government ID / verification document <small>PDF, PNG or JPG · max 8 MB</small><input type="file" name="document" accept=".pdf,.png,.jpg,.jpeg" required {% if request.args.get('role')!='authority' %}disabled{% endif %}></label>
+      </div>
+      <button class="btn btn-teal btn-block">{% if request.args.get('role')=='authority' %}Submit authority application ↗{% else %}Create account ↗{% endif %}</button>
+    </form>
+    <div class="auth-switch">Already have an account? <a href="{{url_for('login')}}">Sign in</a></div>
+    <div class="auth-switch">Authority staff? <a href="{{url_for('authority_login_entry')}}">Open the authority portal</a></div>
+  </div>
+</section>
+{% endblock %}

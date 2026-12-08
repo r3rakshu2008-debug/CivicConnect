@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}{{code}} · CivicConnect{% endblock %}{% block content %}<section class="container empty-state pending-page"><div class="empty-icon">{{code}}</div><h2>We couldn’t open that page.</h2><p>{{message}}</p><a class="btn btn-outline-navy" href="{{url_for('home')}}">Return to home</a></section>{% endblock %}

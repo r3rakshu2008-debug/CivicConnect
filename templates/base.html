@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102c46">
+  <title>{% block title %}CivicConnect · Your City, Your Voice{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+</head>
+<body data-language="{{lang}}">
+  <div class="topline"></div>
+  <nav class="navbar navbar-expand-lg site-nav">
+    <div class="container">
+      <a class="brand" href="{{url_for('home')}}"><span class="brand-symbol">C</span><span>Civic<span class="brand-light">Connect</span><small>YOUR CITY, YOUR VOICE</small></span></a>
+      <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="nav">
+        <div class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+          <a class="nav-link" href="{{url_for('explore')}}">Explore map</a>
+          {% if current_user.is_authenticated %}
+            {% if current_user.role=='citizen' %}
+              <a class="nav-link" href="{{url_for('dashboard')}}">My reports</a>
+              <a class="btn btn-teal btn-sm" href="{{url_for('new_complaint')}}">Report an issue ↗</a>
+            {% elif current_user.role=='authority' and current_user.approved %}
+              <a class="nav-link" href="{{url_for('authority_dashboard')}}">Authority workspace</a>
+            {% elif current_user.role=='admin' %}
+              <a class="nav-link" href="{{url_for('admin_dashboard')}}">Admin console</a>
+              {% if request.endpoint=='admin_dashboard' %}<a class="nav-link" href="{{url_for('admin_catalog')}}">Manage service catalog</a>{% endif %}
+            {% endif %}
+            <a class="nav-link" href="{{url_for('account')}}">Account</a>
+            <a class="nav-link notification-nav" href="{{url_for('notifications')}}">Notifications{% if unread_notifications %}<span class="notification-count">{{unread_notifications}}</span>{% endif %}</a>
+            <span class="user-pill">{{current_user.name[:1]|upper}}</span>
+            <form method="post" action="{{url_for('logout')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="nav-link border-0 bg-transparent">Sign out</button></form>
+          {% else %}
+            <a class="nav-link" href="{{url_for('authority_login_entry')}}">Authority portal</a>
+            <a class="nav-link" href="{{url_for('login')}}">Sign in</a>
+            <a class="btn btn-navy btn-sm" href="{{url_for('register')}}">Get started ↗</a>
+          {% endif %}
+          <form method="post" action="{{url_for('language')}}" class="language">
+            <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+            <select name="language" onchange="this.form.submit()" aria-label="Choose language">
+              {% for code,label in languages.items() %}<option value="{{code}}" {% if lang==code %}selected{% endif %}>{{label}}</option>{% endfor %}
+            </select>
+          </form>
+        </div>
+      </div>
+    </div>
+  </nav>
+  {% with messages=get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="container flash-stack">{% for kind,msg in messages %}<div class="alert alert-{{'success' if kind=='success' else 'danger'}} alert-dismissible fade show" role="alert">{{msg}}<button class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand brand-footer" href="{{url_for('home')}}"><span class="brand-symbol">C</span><span>Civic<span class="brand-light">Connect</span><small>YOUR CITY, YOUR VOICE</small></span></a>
+      <div>Built for a more responsive city.<br><span>Brain Byte · Civic technology demonstration</span></div>
+      <div class="footer-links"><a href="{{url_for('explore')}}">Explore</a><a href="{{url_for('register')}}">Join the community</a><a href="{{url_for('authority_login_entry')}}">Authority portal</a></div>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="{{url_for('static',filename='app.js',v='2')}}"></script>
+  <script src="{{url_for('static',filename='i18n.js')}}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
