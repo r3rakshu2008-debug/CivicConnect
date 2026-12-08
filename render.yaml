@@ -5,7 +5,7 @@ services:
     plan: free
     region: singapore
     buildCommand: pip install -r requirements.txt
-    startCommand: "flask --app app db upgrade && flask --app app init-db && gunicorn --bind 0.0.0.0:$PORT app:app"
+    startCommand: "flask --app app init-db && gunicorn --bind 0.0.0.0:$PORT app:app"
     healthCheckPath: /
     envVars:
       - key: DATABASE_URL
