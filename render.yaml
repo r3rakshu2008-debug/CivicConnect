@@ -4,6 +4,9 @@ services:
     runtime: python
     plan: free
     region: singapore
+    repo: https://github.com/r3rakshu2008-debug/CivicConnect.git
+    branch: main
+    autoDeployTrigger: commit
     buildCommand: pip install -r requirements.txt
     startCommand: "flask --app app db upgrade && flask --app app init-db && gunicorn --bind 0.0.0.0:$PORT app:app"
     healthCheckPath: /
